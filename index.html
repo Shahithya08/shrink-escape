@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0033: Shrink Escape</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <span class="brand-code">G0033</span>
+        <span class="brand-title">Shrink Escape</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-icon">⚑</span>
+          <span class="stat-label">LEVEL</span>
+          <span id="hud-level" class="stat-value">1 / 4</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">◆</span>
+          <span class="stat-label">SCORE</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">◈</span>
+          <span class="stat-label">FORM</span>
+          <span id="hud-size" class="stat-value size-normal">LARGE</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">⏱</span>
+          <span class="stat-label">TIME</span>
+          <span id="hud-time" class="stat-value">01:00.0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-menu" class="icon-btn" title="Main Menu" aria-label="Main Menu">
+          ☰
+        </button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          <span id="mute-icon">🔊</span>
+        </button>
+        <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.7" title="Volume" aria-label="Volume" style="width: 68px; accent-color: var(--accent-cyan); cursor: pointer;" />
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">
+          ↻
+        </button>
+        <button id="btn-restart-all" class="icon-btn" title="Restart Full Game" aria-label="Restart Full Game">
+          ⟲
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Title / Main Menu Overlay -->
+      <div id="overlay-start" class="overlay active">
+        <div class="overlay-card menu-card">
+          <div class="badge">G0033 // FACILITY ESCAPE</div>
+          <h1>Shrink Escape</h1>
+          <p class="subtitle">
+            Shift your scale to slip through tight vents, dodge security lasers, and reach the extraction portal.
+          </p>
+
+          <div class="menu-section">
+            <div class="section-label">SELECT SECTOR</div>
+            <div id="level-select-grid" class="level-grid">
+              <button class="level-card selected" data-level="0">
+                <span class="level-num">01</span>
+                <span class="level-name">Tight Squeeze</span>
+              </button>
+              <button class="level-card" data-level="1">
+                <span class="level-num">02</span>
+                <span class="level-name">Laser Vents</span>
+              </button>
+              <button class="level-card" data-level="2">
+                <span class="level-num">03</span>
+                <span class="level-name">Vertical Shaft</span>
+              </button>
+              <button class="level-card" data-level="3">
+                <span class="level-num">04</span>
+                <span class="level-name">The Gauntlet</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-section">
+            <div class="section-label">INSTRUCTIONS</div>
+            <div class="controls-grid">
+              <div class="control-item"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> <span>Move</span></div>
+              <div class="control-item"><kbd>W</kbd> <kbd>Space</kbd> <kbd>↑</kbd> <span>Jump</span></div>
+              <div class="control-item"><kbd>Shift</kbd> / <kbd>S</kbd> <span>Shrink &amp; Grow</span></div>
+              <div class="control-item"><kbd>R</kbd> <span>Restart Sector</span></div>
+            </div>
+          </div>
+
+          <button id="btn-start" class="primary-btn">Play Sector 01</button>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="overlay-level-complete" class="overlay">
+        <div class="overlay-card">
+          <div class="badge badge-success">SECTOR CLEARED</div>
+          <h2 id="lc-title">Sector 01 Complete</h2>
+          <p class="subtitle">Extraction gate reached.</p>
+          <div class="summary-stats">
+            <div class="summary-box">
+              <span class="summary-label">SECTOR TIME</span>
+              <span id="lc-time" class="summary-value">00:00.0</span>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">CORES</span>
+              <span id="lc-cores" class="summary-value">0 / 0</span>
+            </div>
+          </div>
+          <button id="btn-next-level" class="primary-btn">Next Sector</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="overlay">
+        <div class="overlay-card">
+          <div class="badge" style="color: var(--accent-rose); background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.25);">
+            SECTOR FAILED
+          </div>
+          <h2>Game Over</h2>
+          <p id="go-reason" class="subtitle">Security hazard detected.</p>
+          <div class="summary-stats">
+            <div class="summary-box">
+              <span class="summary-label">SCORE</span>
+              <span id="go-score" class="summary-value">0</span>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">SECTOR</span>
+              <span id="go-sector" class="summary-value">01</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button id="btn-retry-sector" class="primary-btn">Retry Sector</button>
+            <button id="btn-go-menu" class="icon-btn" style="width: auto; padding: 0 18px; height: auto;">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="overlay-victory" class="overlay">
+        <div class="overlay-card">
+          <div class="badge badge-success">EXTRACTION COMPLETE</div>
+          <h2>Escaped!</h2>
+          <p class="subtitle">You navigated all sectors of Facility G0033.</p>
+          <div class="summary-stats">
+            <div class="summary-box">
+              <span class="summary-label">TOTAL TIME</span>
+              <span id="final-time" class="summary-value">00:00.0</span>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">CORES COLLECTED</span>
+              <span id="final-cores" class="summary-value">0 / 0</span>
+            </div>
+          </div>
+          <button id="btn-play-again" class="primary-btn">Play Again</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="touch-controls" aria-label="Touch Controls">
+      <div class="touch-group">
+        <button id="touch-left" class="touch-btn" aria-label="Move Left">◀</button>
+        <button id="touch-right" class="touch-btn" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-group">
+        <button id="touch-shrink" class="touch-btn touch-btn-accent" aria-label="Shrink or Grow">FORM</button>
+        <button id="touch-jump" class="touch-btn touch-btn-primary" aria-label="Jump">JUMP</button>
+      </div>
+    </div>
+
+    <footer class="footer-hint">
+      <span><kbd>Shift</kbd> / <kbd>S</kbd> Toggle Size</span>
+      <span>•</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span>•</span>
+      <span><kbd>R</kbd> Restart</span>
+      <span>•</span>
+      <span><kbd>M</kbd> Mute</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
