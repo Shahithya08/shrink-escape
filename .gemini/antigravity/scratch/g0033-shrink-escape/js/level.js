@@ -1,22 +1,22 @@
 export const LEVELS = [
   {
     name: 'Sector 01 — Tight Squeeze',
-    hint: 'Press Shift or S to shrink and slip under the security bulkhead.',
+    hint: 'Use Large form to clear the high barrier, then Tiny form (Shift / S) to slip under the gate.',
     spawn: { x: 70, y: 410 },
-    portal: { x: 870, y: 430 },
+    portal: { x: 860, y: 430 },
     platforms: [
       { x: 0, y: 470, w: 960, h: 70 },
       { x: 0, y: 0, w: 24, h: 540 },
       { x: 936, y: 0, w: 24, h: 540 },
-      // Low bulkhead requiring shrink (gap is 26px high)
-      { x: 340, y: 260, w: 120, h: 184 },
-      // Elevated platform
-      { x: 580, y: 380, w: 150, h: 24 },
+      // Obstacle 1: High barrier (95px tall) — requires Large form jump
+      { x: 240, y: 375, w: 64, h: 95 },
+      // Obstacle 2: Low bulkhead (26px gap) — requires Tiny form
+      { x: 520, y: 260, w: 130, h: 184 },
     ],
     hazards: [],
     cores: [
-      { x: 400, y: 454 },
-      { x: 655, y: 348 },
+      { x: 272, y: 342 },
+      { x: 585, y: 454 },
     ],
   },
   {
