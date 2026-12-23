@@ -17,6 +17,7 @@ export class Player {
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
     this.blockedFlash = 0;
+    this.transformRing = 0;
   }
 
   get scale() {
@@ -43,6 +44,7 @@ export class Player {
       this.isShrunk = true;
       this.x += (oldW - this.w) / 2;
       this.y += oldH - this.h;
+      this.transformRing = 1;
       sound.shrink();
       particles.burst(this.x + this.w / 2, this.y + this.h / 2, '#a78bfa', 14, 140);
       return true;
@@ -63,6 +65,7 @@ export class Player {
     this.x = testX;
     this.y = testY;
     this.isShrunk = false;
+    this.transformRing = 1;
     sound.grow();
     particles.burst(this.x + this.w / 2, this.y + this.h / 2, '#38bdf8', 14, 140);
     return true;
@@ -170,6 +173,9 @@ export class Player {
     if (this.blockedFlash > 0) {
       this.blockedFlash = Math.max(0, this.blockedFlash - dt);
     }
+    if (this.transformRing > 0) {
+      this.transformRing = Math.max(0, this.transformRing - dt * 3.5);
+    }
   }
 
   render(ctx) {
@@ -184,6 +190,21 @@ export class Player {
     ctx.save();
     ctx.shadowColor = primaryColor;
     ctx.shadowBlur = 14;
+
+    // Transformation pulse ring
+    if (this.transformRing > 0) {
+      const cx = drawX + drawW / 2;
+      const cy = drawY + drawH / 2;
+      const radius = (1 - this.transformRing) * 28 + 8;
+      ctx.save();
+      ctx.globalAlpha = this.transformRing * 0.7;
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Body
     ctx.fillStyle = primaryColor;
