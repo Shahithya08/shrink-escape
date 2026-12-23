@@ -202,6 +202,7 @@ export class Game {
         originX: h.x,
         originY: h.y,
       })),
+      targets: (template.targets || []).map((t) => ({ ...t, activated: false })),
       cores: template.cores.map((c) => ({ ...c, collected: false })),
     };
 
@@ -354,11 +355,34 @@ export class Game {
       }
     }
 
-    // Check portal collision
+    // Check form-specific targets
+    for (const target of this.level.targets) {
+      if (target.activated) continue;
+      const formMatches =
+        (target.form === 'large' && !this.player.isShrunk) ||
+        (target.form === 'tiny' && this.player.isShrunk);
+      if (!formMatches) continue;
+
+      if (
+        pBox.x < target.x + target.w &&
+        pBox.x + pBox.w > target.x &&
+        pBox.y < target.y + target.h + 4 &&
+        pBox.y + pBox.h > target.y - 4
+      ) {
+        target.activated = true;
+        this.score += 150;
+        this.sound.collect();
+        this.particles.burst(target.x + target.w / 2, target.y, '#34d399', 16, 140);
+        this.updateHUD();
+      }
+    }
+
+    // Check portal collision (only if all targets are activated)
+    const allTargetsActive = this.level.targets.every((t) => t.activated);
     const portal = this.level.portal;
     const dx = pBox.x + pBox.w / 2 - portal.x;
     const dy = pBox.y + pBox.h / 2 - portal.y;
-    if (Math.hypot(dx, dy) < 28) {
+    if (allTargetsActive && Math.hypot(dx, dy) < 28) {
       this.sound.portal();
       this.score += 250;
       this.updateHUD();
@@ -555,6 +579,25 @@ export class Game {
       ctx.shadowBlur = 0;
     }
 
+    // Form-specific targets
+    for (const t of this.level.targets) {
+      const color = t.activated
+        ? '#34d399'
+        : t.form === 'large'
+        ? '#38bdf8'
+        : '#a78bfa';
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = t.activated ? 12 : 6;
+      ctx.fillRect(t.x, t.y, t.w, t.h);
+      ctx.shadowBlur = 0;
+      ctx.font = '700 9px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.activated ? 'OK' : t.form.toUpperCase(), t.x + t.w / 2, t.y - 6);
+      ctx.restore();
+    }
+
     // Cores
     for (const c of this.level.cores) {
       if (c.collected) continue;
@@ -575,33 +618,49 @@ export class Game {
 
     // Exit Portal
     const portal = this.level.portal;
+    const portalUnlocked = this.level.targets.every((t) => t.activated);
     ctx.save();
     ctx.translate(portal.x, portal.y);
 
-    ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 20;
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, 18 + Math.sin(time * 4) * 2, 0, Math.PI * 2);
-    ctx.stroke();
+    if (portalUnlocked) {
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 20;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18 + Math.sin(time * 4) * 2, 0, Math.PI * 2);
+      ctx.stroke();
 
-    ctx.strokeStyle = '#a78bfa';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 11, time * 3, time * 3 + Math.PI * 1.4);
-    ctx.stroke();
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, time * 3, time * 3 + Math.PI * 1.4);
+      ctx.stroke();
 
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-    ctx.beginPath();
-    ctx.arc(0, 0, 14, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = '700 10px JetBrains Mono, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('EXIT', 0, -26);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('EXIT', 0, -26);
+    } else {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.font = '700 10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('LOCKED', 0, -26);
+    }
     ctx.restore();
   }
 }

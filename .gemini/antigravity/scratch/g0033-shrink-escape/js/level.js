@@ -14,6 +14,10 @@ export const LEVELS = [
       { x: 520, y: 260, w: 130, h: 184 },
     ],
     hazards: [],
+    targets: [
+      { x: 427, y: 369, w: 36, h: 6, form: 'large' },
+      { x: 675, y: 464, w: 28, h: 6, form: 'tiny' },
+    ],
     cores: [
       { x: 272, y: 342 },
       { x: 585, y: 454 },
@@ -42,6 +46,10 @@ export const LEVELS = [
       { x: 300, y: 520, w: 80, h: 20 },
       { x: 490, y: 405, w: 12, h: 65, moveX: 25, speed: 2.2 },
       { x: 580, y: 462, w: 80, h: 8, cycle: 2.4, duty: 0.5 },
+    ],
+    targets: [
+      { x: 427, y: 369, w: 36, h: 6, form: 'large' },
+      { x: 675, y: 464, w: 28, h: 6, form: 'tiny' },
     ],
     cores: [
       { x: 340, y: 360 },
@@ -72,6 +80,10 @@ export const LEVELS = [
       { x: 420, y: 462, w: 160, h: 8 },
       { x: 620, y: 152, w: 40, h: 8 },
     ],
+    targets: [
+      { x: 427, y: 369, w: 36, h: 6, form: 'large' },
+      { x: 675, y: 464, w: 28, h: 6, form: 'tiny' },
+    ],
     cores: [
       { x: 130, y: 268 },
       { x: 640, y: 142 },
@@ -99,6 +111,10 @@ export const LEVELS = [
       { x: 210, y: 525, w: 726, h: 15 },
       { x: 330, y: 402, w: 30, h: 8 },
       { x: 540, y: 314, w: 10, h: 26, cycle: 2.0, duty: 0.55 },
+    ],
+    targets: [
+      { x: 427, y: 369, w: 36, h: 6, form: 'large' },
+      { x: 675, y: 464, w: 28, h: 6, form: 'tiny' },
     ],
     cores: [
       { x: 545, y: 322 },
