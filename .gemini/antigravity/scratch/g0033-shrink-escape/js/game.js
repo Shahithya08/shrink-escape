@@ -322,6 +322,7 @@ export class Game {
       return;
     }
 
+    this.renderBackgroundElements(ctx);
     this.renderLevel(ctx);
     this.particles.render(ctx);
     this.player.render(ctx);
@@ -405,21 +406,42 @@ export class Game {
     ctx.stroke();
   }
 
+  renderBackgroundElements(ctx) {
+    // Subtle facility support columns
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.018)';
+    for (let x = 140; x < this.width - 100; x += 220) {
+      ctx.fillRect(x, 0, 28, this.height);
+    }
+
+    // Soft ambient glow around the exit portal
+    const portal = this.level.portal;
+    const glow = ctx.createRadialGradient(portal.x, portal.y, 8, portal.x, portal.y, 130);
+    glow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+    glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(portal.x - 130, portal.y - 130, 260, 260);
+  }
+
   renderLevel(ctx) {
     const time = performance.now() / 1000;
 
-    // Platforms
+    // Ground, platforms, and boundaries
     for (const p of this.level.platforms) {
-      ctx.fillStyle = '#162033';
+      const isBoundary = p.w <= 30 && p.h >= 400;
+      const isGround = p.y >= 460 && p.h >= 60;
+
+      ctx.fillStyle = isBoundary ? '#0f172a' : isGround ? '#131c2e' : '#162033';
       ctx.fillRect(p.x, p.y, p.w, p.h);
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.strokeStyle = isBoundary ? 'rgba(148, 163, 184, 0.16)' : 'rgba(56, 189, 248, 0.22)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
 
-      // Subtle top highlight
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-      ctx.fillRect(p.x, p.y, p.w, 3);
+      // Subtle top highlight for walkable surfaces
+      if (!isBoundary) {
+        ctx.fillStyle = isGround ? 'rgba(56, 189, 248, 0.2)' : 'rgba(56, 189, 248, 0.16)';
+        ctx.fillRect(p.x, p.y, p.w, 3);
+      }
     }
 
     // Hazards (lasers / spikes)
