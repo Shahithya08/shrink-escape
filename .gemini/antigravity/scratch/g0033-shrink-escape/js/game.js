@@ -190,8 +190,18 @@ export class Game {
       hint: template.hint,
       spawn: { ...template.spawn },
       portal: { ...template.portal },
-      platforms: template.platforms.map((p) => ({ ...p })),
-      hazards: template.hazards.map((h) => ({ ...h })),
+      platforms: template.platforms.map((p) => ({
+        ...p,
+        originX: p.x,
+        originY: p.y,
+        dx: 0,
+        dy: 0,
+      })),
+      hazards: template.hazards.map((h) => ({
+        ...h,
+        originX: h.x,
+        originY: h.y,
+      })),
       cores: template.cores.map((c) => ({ ...c, collected: false })),
     };
 
@@ -262,6 +272,49 @@ export class Game {
       return;
     }
 
+    const now = performance.now() / 1000;
+
+    // Update moving platforms
+    for (const p of this.level.platforms) {
+      const prevX = p.x;
+      const prevY = p.y;
+      if (p.moveX) {
+        p.x = p.originX + Math.sin(now * (p.speed || 1.5)) * p.moveX;
+      }
+      if (p.moveY) {
+        p.y = p.originY + Math.sin(now * (p.speed || 1.5)) * p.moveY;
+      }
+      p.dx = p.x - prevX;
+      p.dy = p.y - prevY;
+    }
+
+    // Update sliding hazards
+    for (const h of this.level.hazards) {
+      if (h.moveX) {
+        h.x = h.originX + Math.sin(now * (h.speed || 2)) * h.moveX;
+      }
+      if (h.moveY) {
+        h.y = h.originY + Math.sin(now * (h.speed || 2)) * h.moveY;
+      }
+    }
+
+    // Carry player if standing on a moving platform
+    if (this.player.onGround) {
+      const pBox = this.player.getHitbox();
+      for (const p of this.level.platforms) {
+        if (p.dx === 0 && p.dy === 0) continue;
+        const onTop =
+          Math.abs(pBox.y + pBox.h - (p.y - p.dy)) <= 3 &&
+          pBox.x + pBox.w > p.x - p.dx &&
+          pBox.x < p.x - p.dx + p.w;
+        if (onTop) {
+          this.player.x += p.dx;
+          this.player.y += p.dy;
+          break;
+        }
+      }
+    }
+
     this.player.update(dt, this.keys, this.level.platforms, this.particles, this.sound);
     this.keys.jumpPressed = false;
 
@@ -288,7 +341,6 @@ export class Game {
       return;
     }
 
-    const now = performance.now() / 1000;
     for (const hazard of this.level.hazards) {
       if (!this.isHazardActive(hazard, now)) continue;
       if (

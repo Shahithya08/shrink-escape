@@ -33,12 +33,14 @@ export const LEVELS = [
       { x: 420, y: 375, w: 50, h: 95 },
       // Narrow passage ceiling (26px gap) — requires Tiny form
       { x: 520, y: 320, w: 200, h: 124 },
-      // Upper platforms to exit
+      // Upper platforms to exit (includes moving elevator platform)
       { x: 610, y: 270, w: 90, h: 20 },
-      { x: 760, y: 230, w: 176, h: 24 },
+      { x: 730, y: 320, w: 80, h: 18, moveY: 55, speed: 1.8 },
+      { x: 820, y: 230, w: 116, h: 24 },
     ],
     hazards: [
       { x: 300, y: 520, w: 80, h: 20 },
+      { x: 490, y: 405, w: 12, h: 65, moveX: 25, speed: 2.2 },
       { x: 580, y: 462, w: 80, h: 8, cycle: 2.4, duty: 0.5 },
     ],
     cores: [
