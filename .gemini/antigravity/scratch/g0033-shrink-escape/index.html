@@ -118,6 +118,31 @@
         </div>
       </div>
 
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="overlay">
+        <div class="overlay-card">
+          <div class="badge" style="color: var(--accent-rose); background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.25);">
+            SECTOR FAILED
+          </div>
+          <h2>Game Over</h2>
+          <p id="go-reason" class="subtitle">Security hazard detected.</p>
+          <div class="summary-stats">
+            <div class="summary-box">
+              <span class="summary-label">SCORE</span>
+              <span id="go-score" class="summary-value">0</span>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">SECTOR</span>
+              <span id="go-sector" class="summary-value">01</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button id="btn-retry-sector" class="primary-btn">Retry Sector</button>
+            <button id="btn-go-menu" class="icon-btn" style="width: auto; padding: 0 18px; height: auto;">Menu</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Victory Overlay -->
       <div id="overlay-victory" class="overlay">
         <div class="overlay-card">

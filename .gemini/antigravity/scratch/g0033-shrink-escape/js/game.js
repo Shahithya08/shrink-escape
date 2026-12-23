@@ -58,7 +58,11 @@ export class Game {
 
     this.overlayStart = document.getElementById('overlay-start');
     this.overlayLevelComplete = document.getElementById('overlay-level-complete');
+    this.overlayGameOver = document.getElementById('overlay-gameover');
     this.overlayVictory = document.getElementById('overlay-victory');
+    this.goReason = document.getElementById('go-reason');
+    this.goScore = document.getElementById('go-score');
+    this.goSector = document.getElementById('go-sector');
     this.lcTitle = document.getElementById('lc-title');
     this.lcTime = document.getElementById('lc-time');
     this.lcCores = document.getElementById('lc-cores');
@@ -92,6 +96,18 @@ export class Game {
       this.overlayLevelComplete.classList.remove('active');
       this.state = 'playing';
       this.loadLevel(this.levelIndex + 1);
+    });
+
+    document.getElementById('btn-retry-sector').addEventListener('click', () => {
+      this.sound.init();
+      this.overlayGameOver.classList.remove('active');
+      this.state = 'playing';
+      this.loadLevel(this.levelIndex);
+    });
+
+    document.getElementById('btn-go-menu').addEventListener('click', () => {
+      this.sound.init();
+      this.showMainMenu();
     });
 
     document.getElementById('btn-play-again').addEventListener('click', () => {
@@ -167,6 +183,7 @@ export class Game {
   showMainMenu() {
     this.state = 'start';
     this.overlayLevelComplete.classList.remove('active');
+    this.overlayGameOver.classList.remove('active');
     this.overlayVictory.classList.remove('active');
     this.overlayStart.classList.add('active');
   }
@@ -174,6 +191,8 @@ export class Game {
   startGame(startIndex = 0) {
     this.state = 'playing';
     this.overlayStart.classList.remove('active');
+    this.overlayLevelComplete.classList.remove('active');
+    this.overlayGameOver.classList.remove('active');
     this.overlayVictory.classList.remove('active');
     this.score = 0;
     this.elapsedTime = 0;
@@ -273,7 +292,7 @@ export class Game {
     this.hudTime.textContent = this.formatTime(this.timeLeft);
 
     if (this.timeLeft <= 0) {
-      this.handleDeath();
+      this.handleDeath('Time expired.');
       return;
     }
 
@@ -415,12 +434,16 @@ export class Game {
     return (time % hazard.cycle) < hazard.cycle * duty;
   }
 
-  handleDeath() {
+  handleDeath(reason = 'Security hazard detected.') {
     const pBox = this.player.getHitbox();
     this.particles.burst(pBox.x + pBox.w / 2, pBox.y + pBox.h / 2, '#fb7185', 22, 180);
     this.sound.hit();
     this.triggerShake(7, 0.22);
-    this.loadLevel(this.levelIndex);
+    this.state = 'gameover';
+    this.goReason.textContent = reason;
+    this.goScore.textContent = String(this.score);
+    this.goSector.textContent = String(this.levelIndex + 1).padStart(2, '0');
+    this.overlayGameOver.classList.add('active');
   }
 
   render(ctx) {
