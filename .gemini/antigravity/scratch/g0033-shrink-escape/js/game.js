@@ -190,6 +190,48 @@ export class Game {
       if (e.code === 'KeyD' || e.code === 'ArrowRight') this.keys.right = false;
       if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') this.keys.jump = false;
     });
+
+    this.bindTouchControls();
+  }
+
+  bindTouchControls() {
+    const bindHold = (id, keyName) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const onDown = (e) => {
+        e.preventDefault();
+        if (keyName === 'jump' && !this.keys.jump) {
+          this.keys.jumpPressed = true;
+        }
+        this.keys[keyName] = true;
+      };
+      const onUp = (e) => {
+        e.preventDefault();
+        this.keys[keyName] = false;
+      };
+      el.addEventListener('pointerdown', onDown);
+      el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointerleave', onUp);
+      el.addEventListener('pointercancel', onUp);
+    };
+
+    bindHold('touch-left', 'left');
+    bindHold('touch-right', 'right');
+    bindHold('touch-jump', 'jump');
+
+    const shrinkBtn = document.getElementById('touch-shrink');
+    if (shrinkBtn) {
+      shrinkBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (this.state === 'playing') {
+          this.sound.init();
+          if (this.player.toggleShrink(this.level.platforms, this.particles, this.sound)) {
+            this.transformations += 1;
+          }
+          this.updateSizeHUD();
+        }
+      });
+    }
   }
 
   showMainMenu() {
