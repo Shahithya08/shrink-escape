@@ -53,7 +53,11 @@ export class Game {
     this.muteIcon = document.getElementById('mute-icon');
 
     this.overlayStart = document.getElementById('overlay-start');
+    this.overlayLevelComplete = document.getElementById('overlay-level-complete');
     this.overlayVictory = document.getElementById('overlay-victory');
+    this.lcTitle = document.getElementById('lc-title');
+    this.lcTime = document.getElementById('lc-time');
+    this.lcCores = document.getElementById('lc-cores');
     this.finalTime = document.getElementById('final-time');
     this.finalCores = document.getElementById('final-cores');
 
@@ -77,6 +81,13 @@ export class Game {
     document.getElementById('btn-menu').addEventListener('click', () => {
       this.sound.init();
       this.showMainMenu();
+    });
+
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      this.sound.init();
+      this.overlayLevelComplete.classList.remove('active');
+      this.state = 'playing';
+      this.loadLevel(this.levelIndex + 1);
     });
 
     document.getElementById('btn-play-again').addEventListener('click', () => {
@@ -149,6 +160,7 @@ export class Game {
 
   showMainMenu() {
     this.state = 'start';
+    this.overlayLevelComplete.classList.remove('active');
     this.overlayVictory.classList.remove('active');
     this.overlayStart.classList.add('active');
   }
@@ -285,7 +297,13 @@ export class Game {
     if (Math.hypot(dx, dy) < 28) {
       this.sound.portal();
       if (this.levelIndex + 1 < LEVELS.length) {
-        this.loadLevel(this.levelIndex + 1);
+        this.state = 'level_complete';
+        const num = String(this.levelIndex + 1).padStart(2, '0');
+        const collectedInLevel = this.level.cores.filter((c) => c.collected).length;
+        this.lcTitle.textContent = `Sector ${num} Complete`;
+        this.lcTime.textContent = this.formatTime(this.elapsedTime);
+        this.lcCores.textContent = `${collectedInLevel} / ${this.level.cores.length}`;
+        this.overlayLevelComplete.classList.add('active');
       } else {
         this.state = 'victory';
         this.finalTime.textContent = this.formatTime(this.elapsedTime);
@@ -512,6 +530,12 @@ export class Game {
     ctx.beginPath();
     ctx.arc(0, 0, 14, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 10px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('EXIT', 0, -26);
     ctx.restore();
   }
 }
