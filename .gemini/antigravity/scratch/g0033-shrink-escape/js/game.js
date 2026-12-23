@@ -117,9 +117,16 @@ export class Game {
 
     document.getElementById('btn-restart').addEventListener('click', () => {
       this.sound.init();
-      if (this.state === 'playing') {
+      if (this.state === 'playing' || this.state === 'gameover') {
+        this.overlayGameOver.classList.remove('active');
+        this.state = 'playing';
         this.loadLevel(this.levelIndex);
       }
+    });
+
+    document.getElementById('btn-restart-all').addEventListener('click', () => {
+      this.sound.init();
+      this.restartAll();
     });
 
     document.getElementById('btn-mute').addEventListener('click', () => {
