@@ -37,7 +37,7 @@ export const LEVELS = [
     ],
     hazards: [
       { x: 340, y: 520, w: 80, h: 20 },
-      { x: 560, y: 462, w: 90, h: 8 },
+      { x: 560, y: 462, w: 90, h: 8, cycle: 2.4, duty: 0.5 },
     ],
     cores: [
       { x: 380, y: 390 },
@@ -93,6 +93,7 @@ export const LEVELS = [
     hazards: [
       { x: 210, y: 525, w: 726, h: 15 },
       { x: 330, y: 402, w: 30, h: 8 },
+      { x: 540, y: 314, w: 10, h: 26, cycle: 2.0, duty: 0.55 },
     ],
     cores: [
       { x: 545, y: 322 },

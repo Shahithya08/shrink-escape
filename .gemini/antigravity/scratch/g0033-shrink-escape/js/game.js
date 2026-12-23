@@ -264,7 +264,9 @@ export class Game {
       return;
     }
 
+    const now = performance.now() / 1000;
     for (const hazard of this.level.hazards) {
+      if (!this.isHazardActive(hazard, now)) continue;
       if (
         pBox.x < hazard.x + hazard.w &&
         pBox.x + pBox.w > hazard.x &&
@@ -291,6 +293,12 @@ export class Game {
         this.overlayVictory.classList.add('active');
       }
     }
+  }
+
+  isHazardActive(hazard, time) {
+    if (!hazard.cycle) return true;
+    const duty = hazard.duty ?? 0.5;
+    return (time % hazard.cycle) < hazard.cycle * duty;
   }
 
   handleDeath() {
@@ -444,8 +452,14 @@ export class Game {
       }
     }
 
-    // Hazards (lasers / spikes)
+    // Hazards (lasers / spikes, including timed laser gates)
     for (const h of this.level.hazards) {
+      const active = this.isHazardActive(h, time);
+      if (!active) {
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.16)';
+        ctx.fillRect(h.x, h.y, h.w, h.h);
+        continue;
+      }
       const pulse = 0.75 + 0.25 * Math.sin(time * 8);
       ctx.fillStyle = `rgba(251, 113, 133, ${0.85 * pulse})`;
       ctx.fillRect(h.x, h.y, h.w, h.h);
