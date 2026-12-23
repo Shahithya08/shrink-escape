@@ -78,10 +78,10 @@ export class Player {
   }
 
   update(dt, keys, platforms, particles, sound) {
-    const moveSpeed = this.isShrunk ? 250 : 285;
-    const accel = this.onGround ? 2400 : 1600;
+    const moveSpeed = this.isShrunk ? 265 : 300;
+    const accel = this.onGround ? 2800 : 1900;
     const gravity = this.isShrunk ? 1150 : 1350;
-    const jumpForce = this.isShrunk ? -430 : -520;
+    const jumpForce = this.isShrunk ? -450 : -540;
 
     // Horizontal movement
     let targetVx = 0;
