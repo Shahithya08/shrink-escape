@@ -12,6 +12,9 @@ export class Player {
     this.isShrunk = false;
     this.visualScale = 1;
     this.facing = 1;
+    this.runCycle = 0;
+    this.squashX = 1;
+    this.squashY = 1;
 
     this.onGround = false;
     this.coyoteTimer = 0;
@@ -121,6 +124,8 @@ export class Player {
       this.onGround = false;
       this.coyoteTimer = 0;
       this.jumpBuffer = 0;
+      this.squashX = 0.84;
+      this.squashY = 1.18;
       sound.jump();
       particles.burst(
         this.x + this.w / 2,
@@ -153,12 +158,17 @@ export class Player {
     }
 
     // Move & resolve Y
+    const wasOnGround = this.onGround;
     this.y += this.vy * dt;
     this.onGround = false;
     for (const p of platforms) {
       if (this.x < p.x + p.w && this.x + this.w > p.x && this.y < p.y + p.h && this.y + this.h > p.y) {
         if (this.vy > 0) {
           this.y = p.y - this.h;
+          if (!wasOnGround && this.vy > 180) {
+            this.squashX = 1.18;
+            this.squashY = 0.84;
+          }
           this.vy = 0;
           this.onGround = true;
         } else if (this.vy < 0) {
@@ -167,6 +177,15 @@ export class Player {
         }
       }
     }
+
+    // Running & squash/stretch animations
+    if (this.onGround && Math.abs(this.vx) > 25) {
+      this.runCycle += dt * 14;
+    } else {
+      this.runCycle = 0;
+    }
+    this.squashX += (1 - this.squashX) * Math.min(1, dt * 14);
+    this.squashY += (1 - this.squashY) * Math.min(1, dt * 14);
 
     // Smooth visual scale
     this.visualScale += (this.scale - this.visualScale) * Math.min(1, dt * 18);
@@ -179,10 +198,11 @@ export class Player {
   }
 
   render(ctx) {
-    const drawW = this.baseW * this.visualScale;
-    const drawH = this.baseH * this.visualScale;
+    const runBob = this.onGround && Math.abs(this.vx) > 25 ? Math.abs(Math.sin(this.runCycle)) * 2.5 : 0;
+    const drawW = this.baseW * this.visualScale * this.squashX;
+    const drawH = this.baseH * this.visualScale * this.squashY;
     const drawX = this.x + (this.w - drawW) / 2;
-    const drawY = this.y + (this.h - drawH);
+    const drawY = this.y + (this.h - drawH) - runBob;
 
     const primaryColor =
       this.blockedFlash > 0 ? '#fb7185' : this.isShrunk ? '#a78bfa' : '#38bdf8';
