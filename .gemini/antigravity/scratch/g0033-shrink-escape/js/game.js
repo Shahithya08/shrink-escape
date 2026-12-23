@@ -14,6 +14,7 @@ export class Game {
     this.selectedLevel = 0;
     this.levelIndex = 0;
     this.score = 0;
+    this.transformations = 0;
     this.levelTimeLimit = 60;
     this.timeLeft = this.levelTimeLimit;
     this.elapsedTime = 0;
@@ -134,7 +135,9 @@ export class Game {
         this.state === 'playing'
       ) {
         this.sound.init();
-        this.player.toggleShrink(this.level.platforms, this.particles, this.sound);
+        if (this.player.toggleShrink(this.level.platforms, this.particles, this.sound)) {
+          this.transformations += 1;
+        }
         this.updateSizeHUD();
       }
 
@@ -208,6 +211,7 @@ export class Game {
 
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
     this.timeLeft = this.levelTimeLimit;
+    this.transformations = 0;
     this.particles.clear();
     this.transitionAlpha = 0.6;
     this.updateHUD();
@@ -384,7 +388,9 @@ export class Game {
     const dy = pBox.y + pBox.h / 2 - portal.y;
     if (allTargetsActive && Math.hypot(dx, dy) < 28) {
       this.sound.portal();
-      this.score += 250;
+      const timeBonus = Math.round(this.timeLeft) * 10;
+      const efficiencyBonus = Math.max(0, 200 - this.transformations * 25);
+      this.score += 250 + timeBonus + efficiencyBonus;
       this.updateHUD();
       if (this.levelIndex + 1 < LEVELS.length) {
         this.state = 'level_complete';
