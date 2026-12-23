@@ -21,26 +21,29 @@ export const LEVELS = [
   },
   {
     name: 'Sector 02 — Laser Vents',
-    hint: 'Grow for higher jumps, shrink to crawl through narrow vents.',
+    hint: 'Use Large form for the high barrier and pit jump, and Tiny form to thread the narrow laser vent.',
     spawn: { x: 60, y: 410 },
-    portal: { x: 875, y: 200 },
+    portal: { x: 875, y: 190 },
     platforms: [
-      { x: 0, y: 470, w: 340, h: 70 },
-      { x: 420, y: 470, w: 540, h: 70 },
+      { x: 0, y: 470, w: 300, h: 70 },
+      { x: 380, y: 470, w: 580, h: 70 },
       { x: 0, y: 0, w: 24, h: 540 },
       { x: 936, y: 0, w: 24, h: 540 },
-      // Vent ceiling
-      { x: 500, y: 320, w: 220, h: 124 },
-      // Upper ledge to portal
-      { x: 760, y: 240, w: 176, h: 24 },
+      // Larger obstacle (95px tall) — requires Large form
+      { x: 420, y: 375, w: 50, h: 95 },
+      // Narrow passage ceiling (26px gap) — requires Tiny form
+      { x: 520, y: 320, w: 200, h: 124 },
+      // Upper platforms to exit
       { x: 610, y: 270, w: 90, h: 20 },
+      { x: 760, y: 230, w: 176, h: 24 },
     ],
     hazards: [
-      { x: 340, y: 520, w: 80, h: 20 },
-      { x: 560, y: 462, w: 90, h: 8, cycle: 2.4, duty: 0.5 },
+      { x: 300, y: 520, w: 80, h: 20 },
+      { x: 580, y: 462, w: 80, h: 8, cycle: 2.4, duty: 0.5 },
     ],
     cores: [
-      { x: 380, y: 390 },
+      { x: 340, y: 360 },
+      { x: 620, y: 454 },
       { x: 655, y: 238 },
     ],
   },
