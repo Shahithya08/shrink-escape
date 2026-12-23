@@ -13,6 +13,9 @@ export class Game {
     this.state = 'start'; // 'start' | 'playing' | 'victory'
     this.selectedLevel = 0;
     this.levelIndex = 0;
+    this.score = 0;
+    this.levelTimeLimit = 60;
+    this.timeLeft = this.levelTimeLimit;
     this.elapsedTime = 0;
     this.menuTime = 0;
     this.menuOrbs = Array.from({ length: 18 }, (_, i) => ({
@@ -47,7 +50,7 @@ export class Game {
 
   bindUI() {
     this.hudLevel = document.getElementById('hud-level');
-    this.hudCores = document.getElementById('hud-cores');
+    this.hudScore = document.getElementById('hud-score');
     this.hudSize = document.getElementById('hud-size');
     this.hudTime = document.getElementById('hud-time');
     this.muteIcon = document.getElementById('mute-icon');
@@ -169,6 +172,7 @@ export class Game {
     this.state = 'playing';
     this.overlayStart.classList.remove('active');
     this.overlayVictory.classList.remove('active');
+    this.score = 0;
     this.elapsedTime = 0;
     this.totalCoresCollected = 0;
     this.loadLevel(startIndex);
@@ -192,6 +196,7 @@ export class Game {
     };
 
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
+    this.timeLeft = this.levelTimeLimit;
     this.particles.clear();
     this.transitionAlpha = 0.6;
     this.updateHUD();
@@ -199,17 +204,17 @@ export class Game {
 
   updateHUD() {
     this.hudLevel.textContent = `${this.levelIndex + 1} / ${LEVELS.length}`;
-    const collectedInLevel = this.level.cores.filter((c) => c.collected).length;
-    this.hudCores.textContent = `${collectedInLevel} / ${this.level.cores.length}`;
+    this.hudScore.textContent = String(this.score);
+    this.hudTime.textContent = this.formatTime(this.timeLeft);
     this.updateSizeHUD();
   }
 
   updateSizeHUD() {
     if (this.player.isShrunk) {
-      this.hudSize.textContent = 'SHRUNK';
+      this.hudSize.textContent = 'TINY';
       this.hudSize.className = 'stat-value size-shrunk';
     } else {
-      this.hudSize.textContent = 'NORMAL';
+      this.hudSize.textContent = 'LARGE';
       this.hudSize.className = 'stat-value size-normal';
     }
   }
@@ -249,7 +254,13 @@ export class Game {
     }
 
     this.elapsedTime += dt;
-    this.hudTime.textContent = this.formatTime(this.elapsedTime);
+    this.timeLeft = Math.max(0, this.timeLeft - dt);
+    this.hudTime.textContent = this.formatTime(this.timeLeft);
+
+    if (this.timeLeft <= 0) {
+      this.handleDeath();
+      return;
+    }
 
     this.player.update(dt, this.keys, this.level.platforms, this.particles, this.sound);
     this.keys.jumpPressed = false;
@@ -264,6 +275,7 @@ export class Game {
       if (dist < pBox.w / 2 + 12) {
         core.collected = true;
         this.totalCoresCollected += 1;
+        this.score += 100;
         this.sound.collect();
         this.particles.burst(core.x, core.y, '#34d399', 14, 130);
         this.updateHUD();
@@ -296,6 +308,8 @@ export class Game {
     const dy = pBox.y + pBox.h / 2 - portal.y;
     if (Math.hypot(dx, dy) < 28) {
       this.sound.portal();
+      this.score += 250;
+      this.updateHUD();
       if (this.levelIndex + 1 < LEVELS.length) {
         this.state = 'level_complete';
         const num = String(this.levelIndex + 1).padStart(2, '0');
