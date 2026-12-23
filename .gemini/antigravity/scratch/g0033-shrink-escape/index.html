@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0033: Shrink Escape</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <span class="brand-code">G0033</span>
+        <span class="brand-title">Shrink Escape</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">LEVEL</span>
+          <span id="hud-level" class="stat-value">1 / 4</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">CORES</span>
+          <span id="hud-cores" class="stat-value">0 / 0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">SIZE</span>
+          <span id="hud-size" class="stat-value size-normal">NORMAL</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TIME</span>
+          <span id="hud-time" class="stat-value">00:00.0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          <span id="mute-icon">🔊</span>
+        </button>
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">
+          ↻
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Title / Start Overlay -->
+      <div id="overlay-start" class="overlay active">
+        <div class="overlay-card">
+          <div class="badge">G0033 // FACILITY ESCAPE</div>
+          <h1>Shrink Escape</h1>
+          <p class="subtitle">
+            Shift your scale to navigate tight vents, dodge security lasers, and reach the extraction portal.
+          </p>
+          <div class="controls-grid">
+            <div class="control-item"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> <span>Move</span></div>
+            <div class="control-item"><kbd>W</kbd> <kbd>Space</kbd> <kbd>↑</kbd> <span>Jump</span></div>
+            <div class="control-item"><kbd>Shift</kbd> or <kbd>S</kbd> <span>Shrink / Grow</span></div>
+            <div class="control-item"><kbd>R</kbd> <span>Restart Level</span></div>
+          </div>
+          <button id="btn-start" class="primary-btn">Start Escape</button>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="overlay-victory" class="overlay">
+        <div class="overlay-card">
+          <div class="badge badge-success">EXTRACTION COMPLETE</div>
+          <h2>Escaped!</h2>
+          <p class="subtitle">You navigated all sectors of Facility G0033.</p>
+          <div class="summary-stats">
+            <div class="summary-box">
+              <span class="summary-label">TOTAL TIME</span>
+              <span id="final-time" class="summary-value">00:00.0</span>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">CORES COLLECTED</span>
+              <span id="final-cores" class="summary-value">0 / 0</span>
+            </div>
+          </div>
+          <button id="btn-play-again" class="primary-btn">Play Again</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-hint">
+      <span><kbd>Shift</kbd> / <kbd>S</kbd> Toggle Size</span>
+      <span>•</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span>•</span>
+      <span><kbd>R</kbd> Restart</span>
+      <span>•</span>
+      <span><kbd>M</kbd> Mute</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
