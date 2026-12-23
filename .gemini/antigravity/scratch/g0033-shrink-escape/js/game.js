@@ -134,6 +134,11 @@ export class Game {
       const muted = this.sound.toggleMute();
       this.muteIcon.textContent = muted ? '🔇' : '🔊';
     });
+
+    document.getElementById('volume-slider').addEventListener('input', (e) => {
+      this.sound.init();
+      this.sound.setVolume(parseFloat(e.target.value));
+    });
   }
 
   bindInput() {
@@ -197,6 +202,7 @@ export class Game {
 
   startGame(startIndex = 0) {
     this.state = 'playing';
+    this.sound.startMusic();
     this.overlayStart.classList.remove('active');
     this.overlayLevelComplete.classList.remove('active');
     this.overlayGameOver.classList.remove('active');
