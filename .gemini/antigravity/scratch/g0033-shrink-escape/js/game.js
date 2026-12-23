@@ -11,8 +11,18 @@ export class Game {
     this.particles = new ParticleSystem();
 
     this.state = 'start'; // 'start' | 'playing' | 'victory'
+    this.selectedLevel = 0;
     this.levelIndex = 0;
     this.elapsedTime = 0;
+    this.menuTime = 0;
+    this.menuOrbs = Array.from({ length: 18 }, (_, i) => ({
+      x: ((i * 137) % width),
+      y: ((i * 89) % height),
+      r: 2 + (i % 4) * 1.5,
+      speed: 14 + (i % 5) * 6,
+      color: i % 2 === 0 ? '#38bdf8' : '#a78bfa',
+      alpha: 0.18 + (i % 3) * 0.1,
+    }));
     this.totalCoresCollected = 0;
     this.totalCoresAvailable = LEVELS.reduce((sum, lvl) => sum + lvl.cores.length, 0);
 
@@ -47,9 +57,26 @@ export class Game {
     this.finalTime = document.getElementById('final-time');
     this.finalCores = document.getElementById('final-cores');
 
-    document.getElementById('btn-start').addEventListener('click', () => {
+    this.btnStart = document.getElementById('btn-start');
+    this.btnStart.addEventListener('click', () => {
       this.sound.init();
-      this.startGame();
+      this.startGame(this.selectedLevel);
+    });
+
+    const levelCards = document.querySelectorAll('.level-card');
+    levelCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        levelCards.forEach((c) => c.classList.remove('selected'));
+        card.classList.add('selected');
+        this.selectedLevel = Number(card.dataset.level) || 0;
+        const num = String(this.selectedLevel + 1).padStart(2, '0');
+        this.btnStart.textContent = `Play Sector ${num}`;
+      });
+    });
+
+    document.getElementById('btn-menu').addEventListener('click', () => {
+      this.sound.init();
+      this.showMainMenu();
     });
 
     document.getElementById('btn-play-again').addEventListener('click', () => {
@@ -120,13 +147,19 @@ export class Game {
     });
   }
 
-  startGame() {
+  showMainMenu() {
+    this.state = 'start';
+    this.overlayVictory.classList.remove('active');
+    this.overlayStart.classList.add('active');
+  }
+
+  startGame(startIndex = 0) {
     this.state = 'playing';
     this.overlayStart.classList.remove('active');
     this.overlayVictory.classList.remove('active');
     this.elapsedTime = 0;
     this.totalCoresCollected = 0;
-    this.loadLevel(0);
+    this.loadLevel(startIndex);
   }
 
   restartAll() {
@@ -193,6 +226,13 @@ export class Game {
     }
 
     if (this.state !== 'playing') {
+      this.menuTime += dt;
+      for (const orb of this.menuOrbs) {
+        orb.y -= orb.speed * dt;
+        if (orb.y < -20) {
+          orb.y = this.height + 20;
+        }
+      }
       return;
     }
 
@@ -275,6 +315,13 @@ export class Game {
     ctx.fillRect(0, 0, this.width, this.height);
 
     this.renderGrid(ctx);
+
+    if (this.state === 'start') {
+      this.renderMenuBackground(ctx);
+      ctx.restore();
+      return;
+    }
+
     this.renderLevel(ctx);
     this.particles.render(ctx);
     this.player.render(ctx);
@@ -297,6 +344,48 @@ export class Game {
     }
 
     ctx.restore();
+  }
+
+  renderMenuBackground(ctx) {
+    const t = this.menuTime;
+
+    // Soft ambient radial glows
+    const grad1 = ctx.createRadialGradient(220, 160, 10, 220, 160, 260);
+    grad1.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+    grad1.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = grad1;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    const grad2 = ctx.createRadialGradient(740, 380, 10, 740, 380, 280);
+    grad2.addColorStop(0, 'rgba(167, 139, 250, 0.16)');
+    grad2.addColorStop(1, 'rgba(167, 139, 250, 0)');
+    ctx.fillStyle = grad2;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    // Floating geometric platforms & laser accents
+    ctx.fillStyle = 'rgba(22, 32, 51, 0.7)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+    ctx.lineWidth = 1.5;
+
+    const decoPlatforms = [
+      { x: 60, y: 420 + Math.sin(t * 0.9) * 6, w: 180, h: 18 },
+      { x: 720, y: 150 + Math.cos(t * 0.8) * 6, w: 170, h: 18 },
+      { x: 700, y: 440 + Math.sin(t * 1.1) * 5, w: 200, h: 18 },
+    ];
+    for (const p of decoPlatforms) {
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+    }
+
+    // Drifting energy particles
+    for (const orb of this.menuOrbs) {
+      ctx.globalAlpha = orb.alpha;
+      ctx.fillStyle = orb.color;
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   renderGrid(ctx) {
